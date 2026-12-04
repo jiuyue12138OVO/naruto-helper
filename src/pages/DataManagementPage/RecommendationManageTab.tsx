@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { Plus, Pencil, Trash2, Link2, X, GripVertical, Search, ArrowUpDown, ImageIcon, Table2, LayoutGrid } from 'lucide-react'
+import { Pencil, Trash2, Link2, X, Search, ArrowUpDown, ImageIcon, Table2, LayoutGrid, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -33,10 +33,7 @@ import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
-  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
@@ -113,9 +110,10 @@ export default function RecommendationManageTab() {
   const [sortField, setSortField] = useState<SortField>('ninjaName')
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc')
 
-  // 多选密卷相关状态
-  const [selectedScrollIds, setSelectedScrollIds] = useState<string[]>([])
+  // 密卷检索与拖动排序状态
   const [scrollSearchKeyword, setScrollSearchKeyword] = useState('')
+  const [dragIndex, setDragIndex] = useState<number | null>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
 
   // 当前显示模式：默认梯度视图
   const [currentTab, setCurrentTab] = useState('grid')
@@ -133,25 +131,7 @@ export default function RecommendationManageTab() {
     return map
   }, [recommendations])
 
-  // 已存在推荐的忍者 id 集合（新增时用于禁用已推荐忍者）
-  const existingNinjaIds = useMemo(() => {
-    if (editingId) return new Set<string>() // 编辑模式不限制
-    return new Set(recommendations.map((r) => r.ninjaId))
-  }, [recommendations, editingId])
-
-  // 按分组排序的忍者列表
-  const groupedNinjas = useMemo(() => {
-    const recommended: typeof ninjas = []
-    const unrecommended: typeof ninjas = []
-    ninjas.forEach((n) => {
-      if (existingNinjaIds.has(n.id)) {
-        recommended.push(n)
-      } else {
-        unrecommended.push(n)
-      }
-    })
-    return { recommended, unrecommended }
-  }, [ninjas, existingNinjaIds])
+  // 编辑入口统一由忍者卡片进入，表单忍者固定，不再需要待选列表
 
   // 过滤 + 排序后的推荐数据
   const filteredAndSorted = useMemo(() => {
@@ -192,31 +172,23 @@ export default function RecommendationManageTab() {
     })).filter(g => g.ninjas.length > 0)
   }, [ninjas, gridSearchKeyword, flatMode])
 
-  // 过滤密卷列表（用于多选）
+  // 过滤密卷列表，默认按游戏内密卷编号升序
   const filteredScrolls = useMemo(() => {
-    if (!scrollSearchKeyword.trim()) return scrolls
-    const kw = scrollSearchKeyword.toLowerCase()
-    return scrolls.filter(s => s.name.toLowerCase().includes(kw))
+    const kw = scrollSearchKeyword.trim().toLowerCase()
+    const list = kw ? scrolls.filter(s => s.name.toLowerCase().includes(kw)) : [...scrolls]
+    return list.sort((a, b) =>
+      (a.gameOrder ?? Number.MAX_SAFE_INTEGER) - (b.gameOrder ?? Number.MAX_SAFE_INTEGER)
+      || a.name.localeCompare(b.name)
+    )
   }, [scrolls, scrollSearchKeyword])
 
-  // 已添加到表单的密卷 id 集合
-  const addedScrollIds = useMemo(() => new Set(form.scrolls.map(s => s.scrollId)), [form.scrolls])
-
-  function openAdd() {
-    setEditingId(null)
-    setForm(EMPTY_FORM)
-    setErrors({})
-    setSelectedScrollIds([])
-    setScrollSearchKeyword('')
-    setDialogOpen(true)
-  }
+  // 表单数组顺序即优先级，无需额外派生集合
 
   /** 从梯度视图直接为指定忍者新增推荐 */
   function openAddForNinja(ninjaId: string, ninjaName: string) {
     setEditingId(null)
     setForm({ ninjaId, ninjaName, scrolls: [] })
     setErrors({})
-    setSelectedScrollIds([])
     setScrollSearchKeyword('')
     setDialogOpen(true)
   }
@@ -226,36 +198,32 @@ export default function RecommendationManageTab() {
     setForm({
       ninjaId: rec.ninjaId,
       ninjaName: rec.ninjaName,
-      scrolls: rec.scrolls.map(s => ({ ...s })),
+      scrolls: [...rec.scrolls].sort((a, b) => a.priority - b.priority).map(s => ({ ...s })),
     })
     setErrors({})
-    setSelectedScrollIds([])
     setScrollSearchKeyword('')
     setDialogOpen(true)
   }
 
-  function handleNinjaChange(ninjaId: string) {
-    const ninja = ninjas.find(n => n.id === ninjaId)
-    setForm({ ...form, ninjaId, ninjaName: ninja ? ninja.name : '' })
+  // 追加密卷到优先级末尾
+  function addScrollEntry(scrollId: string) {
+    const scroll = scrolls.find(s => s.id === scrollId)
+    const entry: ScrollEntry = {
+      scrollId,
+      scrollName: scroll ? scroll.name : '',
+      priority: form.scrolls.length + 1,
+    }
+    setForm({ ...form, scrolls: [...form.scrolls, entry] })
   }
 
-  // 批量添加选中的密卷
-  function addSelectedScrolls() {
-    const toAdd = selectedScrollIds.filter(id => !addedScrollIds.has(id))
-    if (toAdd.length === 0) return
-    const newEntries: ScrollEntry[] = toAdd.map((scrollId, i) => {
-      const scroll = scrolls.find(s => s.id === scrollId)
-      return {
-        scrollId,
-        scrollName: scroll ? scroll.name : '',
-        priority: form.scrolls.length + i + 1,
-      }
-    })
-    setForm({
-      ...form,
-      scrolls: [...form.scrolls, ...newEntries],
-    })
-    setSelectedScrollIds([])
+  // 单击密卷图标：未加入则追加，已加入则移除
+  function toggleScrollEntry(scrollId: string) {
+    const index = form.scrolls.findIndex(s => s.scrollId === scrollId)
+    if (index >= 0) {
+      removeScrollEntry(index)
+      return
+    }
+    addScrollEntry(scrollId)
   }
 
   function removeScrollEntry(index: number) {
@@ -264,26 +232,16 @@ export default function RecommendationManageTab() {
     setForm({ ...form, scrolls: newScrolls })
   }
 
-  function moveUp(index: number) {
-    if (index === 0) return
-    const newScrolls = [...form.scrolls]
-    ;[newScrolls[index - 1], newScrolls[index]] = [newScrolls[index], newScrolls[index - 1]]
-    newScrolls.forEach((s, i) => (s.priority = i + 1))
-    setForm({ ...form, scrolls: newScrolls })
-  }
-
-  function moveDown(index: number) {
-    if (index === form.scrolls.length - 1) return
-    const newScrolls = [...form.scrolls]
-    ;[newScrolls[index], newScrolls[index + 1]] = [newScrolls[index + 1], newScrolls[index]]
-    newScrolls.forEach((s, i) => (s.priority = i + 1))
-    setForm({ ...form, scrolls: newScrolls })
-  }
-
-  function toggleScrollSelection(scrollId: string) {
-    setSelectedScrollIds(prev =>
-      prev.includes(scrollId) ? prev.filter(id => id !== scrollId) : [...prev, scrollId]
-    )
+  // 拖动重排：from 为起点下标，to 为目标下标
+  function reorderScrolls(from: number | null, to: number) {
+    if (from === null || from === to) return
+    const next = [...form.scrolls]
+    const [moved] = next.splice(from, 1)
+    next.splice(to, 0, moved)
+    next.forEach((s, i) => (s.priority = i + 1))
+    setForm({ ...form, scrolls: next })
+    setDragIndex(null)
+    setDragOverIndex(null)
   }
 
   function validate(): boolean {
@@ -303,7 +261,7 @@ export default function RecommendationManageTab() {
       id: editingId || Date.now().toString(),
       ninjaId: form.ninjaId,
       ninjaName: form.ninjaName,
-      scrolls: form.scrolls,
+      scrolls: form.scrolls.map((s, i) => ({ ...s, priority: i + 1 })),
     }
     if (editingId) {
       updateRecommendation(editingId, data)
@@ -323,11 +281,9 @@ export default function RecommendationManageTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">共 {recommendations.length} 条忍者推荐</p>
-        <Button size="sm" onClick={openAdd} className="gap-1.5">
-          <Plus className="size-4" />
-          新增推荐
-        </Button>
+        <p className="text-sm text-muted-foreground">
+          共 {recommendations.length} 条忍者推荐；点击忍者卡片添加或编辑搭配
+        </p>
       </div>
 
       <Tabs value={currentTab} onValueChange={setCurrentTab}>
@@ -358,7 +314,7 @@ export default function RecommendationManageTab() {
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="!absolute right-1.5 top-1/2 h-7 w-7 -translate-y-1/2"
+                  className="absolute! right-1.5 top-1/2 h-7 w-7 -translate-y-1/2"
                   onClick={() => setGridSearchKeyword('')}
                 >
                   <X className="h-4 w-4" />
@@ -560,181 +516,166 @@ export default function RecommendationManageTab() {
 
       {/* 新增/编辑对话框 */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{editingId ? '编辑推荐搭配' : '新增推荐搭配'}</DialogTitle>
             <DialogDescription>
-              {editingId ? '修改忍者的推荐密卷和优先级' : '选择一个忍者，然后多选添加推荐密卷'}
+              点击密卷增删，拖动上方卡片调整优先级
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>
-                选择忍者 <span className="text-destructive">*</span>
-              </Label>
-              <Select value={form.ninjaId} onValueChange={handleNinjaChange}>
-                <SelectTrigger>
-                  <SelectValue placeholder="选择忍者" />
-                </SelectTrigger>
-                <SelectContent>
-                  {editingId ? (
-                    ninjas.map((n) => (
-                      <SelectItem key={n.id} value={n.id}>
-                        {n.name}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <>
-                      {groupedNinjas.unrecommended.length > 0 && (
-                        <SelectGroup>
-                          <SelectLabel>-- 未有搭配忍者 --</SelectLabel>
-                          {groupedNinjas.unrecommended.map((n) => (
-                            <SelectItem key={n.id} value={n.id}>
-                              {n.name}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      )}
-                      {groupedNinjas.recommended.length > 0 && (
-                        <>
-                          <SelectSeparator />
-                          <SelectGroup>
-                            <SelectLabel>-- 已有搭配忍者（不可选） --</SelectLabel>
-                            {groupedNinjas.recommended.map((n) => (
-                              <SelectItem key={n.id} value={n.id} disabled>
-                                {n.name}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </>
-                      )}
-                    </>
-                  )}
-                </SelectContent>
-              </Select>
-              {errors.ninja && <p className="text-xs text-destructive">{errors.ninja}</p>}
+            <div className="flex items-center gap-3 rounded-md border p-2">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted/30">
+                {(() => {
+                  const selected = ninjas.find(n => n.id === form.ninjaId)
+                  return selected?.imageUrl
+                    ? <Image src={selected.imageUrl} alt={form.ninjaName} className="h-full w-full object-cover" />
+                    : <UserRound className="h-4 w-4 text-muted-foreground" />
+                })()}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{form.ninjaName || '未选择忍者'}</p>
+                <p className="text-xs text-muted-foreground">
+                  {editingId ? '编辑现有搭配' : '添加新搭配'}
+                </p>
+              </div>
+              {errors.ninja && <p className="ml-auto text-xs text-destructive">{errors.ninja}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label>添加密卷</Label>
+              <Label>推荐密卷（从左到右优先级由高到低，可拖动调整）</Label>
+              <div className="flex flex-wrap items-start gap-2 min-h-20 rounded-md border p-2">
+                {form.scrolls.length === 0 ? (
+                  <p className="self-center px-1 text-xs text-muted-foreground">
+                    从下方选择密卷，选中的密卷按点击顺序排在左侧
+                  </p>
+                ) : (
+                  form.scrolls.map((entry, idx) => {
+                    const scroll = scrolls.find(s => s.id === entry.scrollId)
+                    return (
+                      <div
+                        key={entry.scrollId}
+                        draggable
+                        onDragStart={(e) => {
+                          e.dataTransfer.effectAllowed = 'move'
+                          setDragIndex(idx)
+                          setDragOverIndex(null)
+                        }}
+                        onDragOver={(e) => {
+                          e.preventDefault()
+                          setDragOverIndex(idx)
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault()
+                          reorderScrolls(dragIndex, idx)
+                        }}
+                        onDragEnd={() => {
+                          setDragIndex(null)
+                          setDragOverIndex(null)
+                        }}
+                        title="拖动调整优先级"
+                        className={cn(
+                          'relative flex w-16 cursor-grab flex-col items-center gap-1 rounded-md p-1 active:cursor-grabbing',
+                          dragOverIndex === idx && dragIndex !== null && dragIndex !== idx
+                            ? 'bg-primary/10 ring-2 ring-primary'
+                            : 'hover:bg-muted/50'
+                        )}
+                      >
+                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-border/40 bg-card">
+                          {scroll?.imageUrl ? (
+                            <img
+                              src={scroll.imageUrl}
+                              alt={entry.scrollName}
+                              draggable={false}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center">
+                              <ImageIcon className="size-4 text-muted-foreground" />
+                            </div>
+                          )}
+                        </div>
+                        <span className="absolute left-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-amber-200 text-[10px] font-bold text-amber-900 shadow">
+                          {idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeScrollEntry(idx)}
+                          title="移除"
+                          className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow"
+                        >
+                          <X className="size-3" />
+                        </button>
+                        <span className="w-full truncate text-center text-[11px] leading-tight">
+                          {entry.scrollName}
+                        </span>
+                      </div>
+                    )
+                  })
+                )}
+              </div>
+              {errors.scrolls && <p className="text-xs text-destructive">{errors.scrolls}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <Label>选择密卷</Label>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder="搜索密卷..."
                   value={scrollSearchKeyword}
                   onChange={(e) => setScrollSearchKeyword(e.target.value)}
-                  className="pl-8 h-8 text-sm"
+                  className="h-8 pl-8 text-sm"
                 />
               </div>
-              <div className="border rounded-md max-h-48 overflow-y-auto space-y-0.5 p-1">
+              <div className="max-h-52 overflow-y-auto rounded-md border p-2">
                 {filteredScrolls.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-4">无匹配密卷</p>
+                  <p className="py-4 text-center text-sm text-muted-foreground">无匹配密卷</p>
                 ) : (
-                  filteredScrolls.map(scroll => {
-                    const isAdded = addedScrollIds.has(scroll.id)
-                    const isSelected = selectedScrollIds.includes(scroll.id)
-                    return (
-                      <label
-                        key={scroll.id}
-                        className={`flex items-center gap-2 p-1.5 rounded cursor-pointer hover:bg-muted/50 transition-colors ${
-                          isAdded ? 'opacity-60' : ''
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isSelected || isAdded}
-                          disabled={isAdded}
-                          onChange={() => toggleScrollSelection(scroll.id)}
-                          className="size-4 rounded border-border accent-primary disabled:cursor-not-allowed"
-                        />
-                        <div className="w-8 h-8 rounded-full overflow-hidden bg-muted flex items-center justify-center shrink-0">
-                          {scroll.imageUrl ? (
-                            <img src={scroll.imageUrl} alt={scroll.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <ImageIcon className="size-4 text-muted-foreground" />
+                  <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
+                    {filteredScrolls.map((scroll) => {
+                      const position = form.scrolls.findIndex(s => s.scrollId === scroll.id)
+                      return (
+                        <button
+                          type="button"
+                          key={scroll.id}
+                          onClick={() => toggleScrollEntry(scroll.id)}
+                          title={position >= 0 ? '点击移出' : '点击加入'}
+                          className={cn(
+                            'flex flex-col items-center gap-1 rounded-lg p-1 transition-colors',
+                            position >= 0 ? 'bg-primary/10 ring-1 ring-primary' : 'hover:bg-muted/50'
                           )}
-                        </div>
-                        <span className="text-sm flex-1 truncate">{scroll.name}</span>
-                        {isAdded && <Badge variant="outline" className="text-xs">已添加</Badge>}
-                      </label>
-                    )
-                  })
-                )}
-              </div>
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">
-                  已选中 {selectedScrollIds.length} 个密卷
-                </p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={addSelectedScrolls}
-                  disabled={selectedScrollIds.filter(id => !addedScrollIds.has(id)).length === 0}
-                >
-                  添加选中密卷
-                </Button>
-              </div>
-              {errors.scrolls && <p className="text-xs text-destructive">{errors.scrolls}</p>}
-            </div>
-
-            {form.scrolls.length > 0 && (
-              <div className="space-y-2">
-                <Label>推荐密卷列表（从上到下优先级降低）</Label>
-                <div className="space-y-2 border rounded-md p-2">
-                  {form.scrolls.map((entry, idx) => {
-                    const scroll = scrolls.find(s => s.id === entry.scrollId)
-                    return (
-                      <div
-                        key={`${entry.scrollId}-${idx}`}
-                        className="flex items-center justify-between bg-muted/40 rounded px-2 py-1.5"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Badge variant="outline" className="text-xs font-mono">
-                            {idx + 1}
-                          </Badge>
-                          <div className="w-6 h-6 rounded-full overflow-hidden bg-muted flex items-center justify-center shrink-0">
-                            {scroll?.imageUrl ? (
-                              <img src={scroll.imageUrl} alt={entry.scrollName} className="w-full h-full object-cover" />
-                            ) : (
-                              <ImageIcon className="size-3 text-muted-foreground" />
+                        >
+                          <div className="relative h-11 w-11 shrink-0">
+                            <div className="h-full w-full overflow-hidden rounded-full border border-border/40 bg-card">
+                              {scroll.imageUrl ? (
+                                <img
+                                  src={scroll.imageUrl}
+                                  alt={scroll.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center">
+                                  <ImageIcon className="size-4 text-muted-foreground" />
+                                </div>
+                              )}
+                            </div>
+                            {position >= 0 && (
+                              <span className="absolute left-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-amber-200 text-[10px] font-bold text-amber-900 shadow">
+                                {position + 1}
+                              </span>
                             )}
                           </div>
-                          <span className="text-sm truncate">{entry.scrollName}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7"
-                            onClick={() => moveUp(idx)}
-                            disabled={idx === 0}
-                          >
-                            <GripVertical className="size-3.5 rotate-90" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7"
-                            onClick={() => moveDown(idx)}
-                            disabled={idx === form.scrolls.length - 1}
-                          >
-                            <GripVertical className="size-3.5 -rotate-90" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-destructive"
-                            onClick={() => removeScrollEntry(idx)}
-                          >
-                            <X className="size-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
+                          <span className="w-full truncate text-center text-[11px] leading-tight">
+                            {scroll.name}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>

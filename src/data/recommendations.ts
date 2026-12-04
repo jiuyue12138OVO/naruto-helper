@@ -381,14 +381,19 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
           "priority": 1
         },
         {
+          "scrollId": "1783350583210",
+          "scrollName": "幻术·一叶障",
+          "priority": 2
+        },
+        {
           "scrollId": "1783349647927",
           "scrollName": "解术·散",
-          "priority": 2
+          "priority": 3
         },
         {
           "scrollId": "1",
           "scrollName": "风遁·风沙阵",
-          "priority": 3
+          "priority": 4
         }
       ]
     },
@@ -910,11 +915,6 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
           "scrollId": "1783350008444",
           "scrollName": "秘卷·查克拉",
           "priority": 1
-        },
-        {
-          "scrollId": "1783349647927",
-          "scrollName": "解术·散",
-          "priority": 2
         }
       ]
     },
@@ -1550,13 +1550,13 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
           "priority": 1
         },
         {
-          "scrollId": "1783349683914",
-          "scrollName": "禁术·阴愈伤灭",
+          "scrollId": "1783350583210",
+          "scrollName": "幻术·一叶障",
           "priority": 2
         },
         {
-          "scrollId": "1783350583210",
-          "scrollName": "幻术·一叶障",
+          "scrollId": "1783349683914",
+          "scrollName": "禁术·阴愈伤灭",
           "priority": 3
         }
       ]
@@ -2336,19 +2336,24 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
           "priority": 3
         },
         {
+          "scrollId": "1783349328947",
+          "scrollName": "土遁·土流枪",
+          "priority": 4
+        },
+        {
           "scrollId": "12",
           "scrollName": "火遁·烈焰弹",
-          "priority": 4
+          "priority": 5
         },
         {
           "scrollId": "1783349379011",
           "scrollName": "风遁·真空波",
-          "priority": 5
+          "priority": 6
         },
         {
           "scrollId": "1783349530165",
           "scrollName": "掌仙术·活",
-          "priority": 6
+          "priority": 7
         }
       ]
     },
@@ -2560,19 +2565,24 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
       "ninjaName": "漩涡鸣人【暴怒·第六尾】",
       "scrolls": [
         {
-          "scrollId": "1783349683914",
-          "scrollName": "禁术·阴愈伤灭",
+          "scrollId": "1783349328947",
+          "scrollName": "土遁·土流枪",
           "priority": 1
         },
         {
-          "scrollId": "1",
-          "scrollName": "风遁·风沙阵",
+          "scrollId": "1783349683914",
+          "scrollName": "禁术·阴愈伤灭",
           "priority": 2
         },
         {
           "scrollId": "2",
           "scrollName": "冰遁·冻雪",
           "priority": 3
+        },
+        {
+          "scrollId": "1",
+          "scrollName": "风遁·风沙阵",
+          "priority": 4
         }
       ]
     },
@@ -3858,24 +3868,29 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
       "ninjaName": "不缘",
       "scrolls": [
         {
-          "scrollId": "1",
-          "scrollName": "风遁·风沙阵",
+          "scrollId": "12",
+          "scrollName": "火遁·烈焰弹",
           "priority": 1
         },
         {
-          "scrollId": "12",
-          "scrollName": "火遁·烈焰弹",
+          "scrollId": "1783349114634",
+          "scrollName": "风遁·斩空波",
           "priority": 2
+        },
+        {
+          "scrollId": "1",
+          "scrollName": "风遁·风沙阵",
+          "priority": 3
         },
         {
           "scrollId": "9",
           "scrollName": "火遁·鬼灯笼",
-          "priority": 3
+          "priority": 4
         },
         {
           "scrollId": "1783349647927",
           "scrollName": "解术·散",
-          "priority": 4
+          "priority": 5
         }
       ]
     },
@@ -5222,6 +5237,11 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
           "scrollId": "1783349328947",
           "scrollName": "土遁·土流枪",
           "priority": 3
+        },
+        {
+          "scrollId": "1783349647927",
+          "scrollName": "解术·散",
+          "priority": 4
         }
       ]
     },
@@ -7419,14 +7439,19 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
       "ninjaName": "野原琳",
       "scrolls": [
         {
+          "scrollId": "1783349241266",
+          "scrollName": "雷遁·地走",
+          "priority": 1
+        },
+        {
           "scrollId": "2",
           "scrollName": "冰遁·冻雪",
-          "priority": 1
+          "priority": 2
         },
         {
           "scrollId": "1783349647927",
           "scrollName": "解术·散",
-          "priority": 2
+          "priority": 3
         }
       ]
     },
@@ -9004,9 +9029,14 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
           "priority": 1
         },
         {
+          "scrollId": "1783350043475",
+          "scrollName": "风遁·气旋",
+          "priority": 2
+        },
+        {
           "scrollId": "2",
           "scrollName": "冰遁·冻雪",
-          "priority": 2
+          "priority": 3
         }
       ]
     },
@@ -9038,9 +9068,14 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
           "priority": 1
         },
         {
+          "scrollId": "1783349683914",
+          "scrollName": "禁术·阴愈伤灭",
+          "priority": 2
+        },
+        {
           "scrollId": "12",
           "scrollName": "火遁·烈焰弹",
-          "priority": 2
+          "priority": 3
         }
       ]
     },
