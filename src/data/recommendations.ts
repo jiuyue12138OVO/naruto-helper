@@ -116,18 +116,18 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
       "ninjaName": "宇智波斑【五影会谈】",
       "scrolls": [
         {
+          "scrollId": "1783349062619",
+          "scrollName": "通灵·返手里剑",
+          "priority": 1
+        },
+        {
           "scrollId": "1783349328947",
           "scrollName": "土遁·土流枪",
-          "priority": 1
+          "priority": 2
         },
         {
           "scrollId": "1783349379011",
           "scrollName": "风遁·真空波",
-          "priority": 2
-        },
-        {
-          "scrollId": "1783349062619",
-          "scrollName": "通灵·返手里剑",
           "priority": 3
         },
         {
@@ -2668,24 +2668,29 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
       "ninjaName": "纲手【妖怪奇谭】",
       "scrolls": [
         {
+          "scrollId": "1783350043475",
+          "scrollName": "风遁·气旋",
+          "priority": 1
+        },
+        {
           "scrollId": "1783349683914",
           "scrollName": "禁术·阴愈伤灭",
-          "priority": 1
+          "priority": 2
         },
         {
           "scrollId": "12",
           "scrollName": "火遁·烈焰弹",
-          "priority": 2
+          "priority": 3
         },
         {
           "scrollId": "2",
           "scrollName": "冰遁·冻雪",
-          "priority": 3
+          "priority": 4
         },
         {
           "scrollId": "1783350241768",
           "scrollName": "幻术·时间回溯",
-          "priority": 4
+          "priority": 5
         }
       ]
     },
@@ -9073,9 +9078,14 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
           "priority": 2
         },
         {
+          "scrollId": "1783349647927",
+          "scrollName": "解术·散",
+          "priority": 3
+        },
+        {
           "scrollId": "12",
           "scrollName": "火遁·烈焰弹",
-          "priority": 3
+          "priority": 4
         }
       ]
     },
@@ -9088,6 +9098,23 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
           "scrollId": "1783349683914",
           "scrollName": "禁术·阴愈伤灭",
           "priority": 1
+        }
+      ]
+    },
+    {
+      "id": "1797760298419",
+      "ninjaId": "1797760257425",
+      "ninjaName": "旗木卡卡西·宇智波带土【神威连结】",
+      "scrolls": [
+        {
+          "scrollId": "2",
+          "scrollName": "冰遁·冻雪",
+          "priority": 1
+        },
+        {
+          "scrollId": "1783349647927",
+          "scrollName": "解术·散",
+          "priority": 2
         }
       ]
     }

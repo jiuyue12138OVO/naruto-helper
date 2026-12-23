@@ -20,6 +20,14 @@ import { Image } from '@/components/ui/image'
 
 const TIER_ORDER = ['天王', '伪天王', 't0顶', 't0上', 't0中', 't0下', '准t0', 't1', '准t1', 't2', 't3', '...']
 
+// 按游戏内编号升序，编号缺失的排最后，同编号按名称
+const sortByGameOrderAsc = <T extends { gameOrder?: number; name: string }>(a: T, b: T) => {
+  const ga = a.gameOrder ?? Number.MAX_SAFE_INTEGER
+  const gb = b.gameOrder ?? Number.MAX_SAFE_INTEGER
+  if (ga !== gb) return ga - gb
+  return a.name.localeCompare(b.name)
+}
+
 export default function BattleBPManageTab() {
   const {
     ninjas, scrolls, summons, counters, blindPickOrder, setBlindPickOrder,
@@ -45,6 +53,9 @@ export default function BattleBPManageTab() {
 
   // ✨ 新增：取消梯度排行开关（默认关闭=梯度视图；打开=整体按游戏内编号平铺）
   const [flatMode, setFlatMode] = useState(false)
+
+  // 克制数据编辑：左侧三条导航当前选中的小页
+  const [counterPanel, setCounterPanel] = useState<'ninja' | 'scroll' | 'summon'>('ninja')
 
   // 当前忍者对应的克制关系
   const currentCounter = useMemo(() => {
@@ -211,20 +222,27 @@ export default function BattleBPManageTab() {
   }
 
   // ----- 克制关系配置相关（忍者选择） -----
-  const filteredCounterNinjas = useMemo(() => {
-    const list = ninjas.filter(n => n.id !== selectedNinjaId)
-    if (!searchCounterNinja) return list
-    return list.filter(n => n.name.toLowerCase().includes(searchCounterNinja.toLowerCase()))
+  // 克制忍者选择框：按梯度分组，组内按游戏内编号升序
+  const groupedCounterNinjas = useMemo(() => {
+    const kw = searchCounterNinja.trim().toLowerCase()
+    const list = ninjas
+      .filter(n => n.id !== selectedNinjaId)
+      .filter(n => !kw || n.name.toLowerCase().includes(kw))
+    return TIER_ORDER
+      .map(tier => ({ tier, ninjas: list.filter(n => n.tier === tier).sort(sortByGameOrderAsc) }))
+      .filter(g => g.ninjas.length > 0)
   }, [ninjas, selectedNinjaId, searchCounterNinja])
 
   const filteredCounterScrolls = useMemo(() => {
-    if (!searchCounterScroll) return scrolls
-    return scrolls.filter(s => s.name.toLowerCase().includes(searchCounterScroll.toLowerCase()))
+    const kw = searchCounterScroll.trim().toLowerCase()
+    const list = kw ? scrolls.filter(s => s.name.toLowerCase().includes(kw)) : [...scrolls]
+    return list.sort(sortByGameOrderAsc)
   }, [scrolls, searchCounterScroll])
 
   const filteredCounterSummons = useMemo(() => {
-    if (!searchCounterSummon) return summons
-    return summons.filter(s => s.name.toLowerCase().includes(searchCounterSummon.toLowerCase()))
+    const kw = searchCounterSummon.trim().toLowerCase()
+    const list = kw ? summons.filter(s => s.name.toLowerCase().includes(kw)) : [...summons]
+    return list.sort(sortByGameOrderAsc)
   }, [summons, searchCounterSummon])
 
   // ✨ 修改：克制关系配置的忍者选择列表
@@ -357,36 +375,81 @@ export default function BattleBPManageTab() {
                   <Button variant="destructive" size="sm" onClick={handleDeleteCounter}>删除配置</Button>
                 </div>
 
-                {/* 克制忍者：图片墙选择 + 分数设置 */}
+                {/* 左侧三条导航 + 右侧对应小页 */}
+                <div className="flex items-stretch gap-3 md:gap-4">
+                  <div className="flex w-16 md:w-20 shrink-0 flex-col gap-2">
+                    {([
+                      { key: 'ninja' as const, label: '忍者', count: form.counterNinjaIds.length },
+                      { key: 'summon' as const, label: '通灵', count: form.counterSummonIds.length },
+                      { key: 'scroll' as const, label: '秘卷', count: form.counterScrollIds.length },
+                    ]).map(item => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => setCounterPanel(item.key)}
+                        className={`flex flex-1 flex-col items-center justify-center gap-1 rounded-md border px-1 py-4 text-sm font-medium transition-colors ${
+                          counterPanel === item.key
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border/40 bg-card/50 text-muted-foreground hover:bg-muted/60'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <span className={`text-xs ${counterPanel === item.key ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
+                          已选 {item.count}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="min-w-0 flex-1 rounded-md border border-border/40 bg-muted/20 p-3 md:p-4">
+                    {counterPanel === 'ninja' && (
                 <div>
                   <Label>克制该忍者的忍者（点击添加/移除，调节分数）</Label>
                   <div className="relative mt-2 mb-2">
                     <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input value={searchCounterNinja} onChange={e => setSearchCounterNinja(e.target.value)} placeholder="搜索忍者..." className="pl-9" />
                   </div>
-                  <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
-                    {filteredCounterNinjas.map(n => (
-                      <Badge
-                        key={n.id}
-                        variant={form.counterNinjaIds.includes(n.id) ? 'default' : 'outline'}
-                        className="cursor-pointer h-auto py-1 px-2 gap-1.5"
-                        onClick={() => toggleNinja(n.id)}
-                      >
-                        <div className="w-5 h-5 rounded overflow-hidden shrink-0">
-                          <Image src={n.imageUrl} alt={n.name} className="w-full h-full object-cover" />
+                  <div className="max-h-80 overflow-y-auto mt-2 space-y-4">
+                    {groupedCounterNinjas.length === 0 ? (
+                      <p className="py-6 text-center text-sm text-muted-foreground">未找到忍者</p>
+                    ) : (
+                      groupedCounterNinjas.map(group => (
+                        <div key={group.tier}>
+                          <div className="mb-2 flex items-center gap-2">
+                            <Badge variant="outline" className="text-xs font-bold px-2 py-0.5">{group.tier}</Badge>
+                            <span className="text-xs text-muted-foreground">{group.ninjas.length}</span>
+                          </div>
+                          <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-2">
+                            {group.ninjas.map(n => {
+                              const selected = form.counterNinjaIds.includes(n.id)
+                              const mutual = isMutualWith(n.id)
+                              return (
+                                <button
+                                  type="button"
+                                  key={n.id}
+                                  title={n.name}
+                                  onClick={() => toggleNinja(n.id)}
+                                  className={`relative aspect-square overflow-hidden rounded-md border transition-all ${
+                                    selected ? 'border-primary ring-2 ring-primary' : 'border-border/40 hover:border-primary/60'
+                                  }`}
+                                >
+                                  <Image src={n.imageUrl} alt={n.name} className="w-full h-full object-cover" />
+                                  {mutual && (
+                                    <span
+                                      className={`absolute right-0 top-0 rounded-bl-md px-1 text-[10px] font-bold leading-4 text-white ${
+                                        selected ? 'bg-amber-500' : 'bg-primary'
+                                      }`}
+                                    >
+                                      {selected ? '互克' : '克制'}
+                                    </span>
+                                  )}
+                                </button>
+                              )
+                            })}
+                          </div>
                         </div>
-                        <span className="text-xs">{n.name}</span>
-                        {isMutualWith(n.id) && (
-                          <span className={`text-[10px] font-bold rounded px-1 shrink-0 ${
-                            form.counterNinjaIds.includes(n.id)
-                              ? 'bg-amber-500/20 text-amber-600'
-                              : 'bg-primary/10 text-primary'
-                          }`}>
-                            {form.counterNinjaIds.includes(n.id) ? '互克' : '克制'}
-                          </span>
-                        )}
-                      </Badge>
-                    ))}
+                      ))
+                    )}
                   </div>
 
                   {form.counterNinjaIds.length > 0 && (
@@ -455,60 +518,74 @@ export default function BattleBPManageTab() {
                     </div>
                   )}
                 </div>
+                    )}
 
+                    {counterPanel === 'scroll' && (
                 <div>
-                  <Label>克制该忍者的密卷（可多选）</Label>
-                  <div className="relative mt-2 mb-2">
-                    <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input value={searchCounterScroll} onChange={e => setSearchCounterScroll(e.target.value)} placeholder="搜索密卷..." className="pl-9" />
-                  </div>
-                  <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
-                    {filteredCounterScrolls.map(s => (
-                      <Badge
-                        key={s.id}
-                        variant={form.counterScrollIds.includes(s.id) ? 'default' : 'outline'}
-                        className="cursor-pointer h-auto py-1 px-2 gap-1.5"
-                        onClick={() => setForm(prev => ({
-                          ...prev,
-                          counterScrollIds: prev.counterScrollIds.includes(s.id)
-                            ? prev.counterScrollIds.filter(i => i !== s.id)
-                            : [...prev.counterScrollIds, s.id]
-                        }))}
-                      >
-                        <div className="w-5 h-5 rounded-full overflow-hidden shrink-0">
-                          <Image src={s.imageUrl} alt={s.name} className="w-full h-full object-cover" />
-                        </div>
-                        <span className="text-xs">{s.name}</span>
-                      </Badge>
-                    ))}
+                  <Label>克制该忍者的秘卷（可多选）</Label>
+                  <div className="mt-2">
+                    <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 gap-2">
+                      {filteredCounterScrolls.map(s => {
+                        const selected = form.counterScrollIds.includes(s.id)
+                        return (
+                          <button
+                            type="button"
+                            key={s.id}
+                            title={s.name}
+                            onClick={() => setForm(prev => ({
+                              ...prev,
+                              counterScrollIds: prev.counterScrollIds.includes(s.id)
+                                ? prev.counterScrollIds.filter(i => i !== s.id)
+                                : [...prev.counterScrollIds, s.id]
+                            }))}
+                            className={`aspect-square rounded-md p-[3px] transition-all ${
+                              selected ? 'bg-primary' : 'bg-transparent hover:bg-muted/60'
+                            }`}
+                          >
+                            <span className="block h-full w-full overflow-hidden rounded-full">
+                              <Image src={s.imageUrl} alt={s.name} className="w-full h-full object-cover" />
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
                 </div>
 
+                    )}
+
+                    {counterPanel === 'summon' && (
                 <div>
                   <Label>克制该忍者的通灵兽（可多选）</Label>
-                  <div className="relative mt-2 mb-2">
-                    <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input value={searchCounterSummon} onChange={e => setSearchCounterSummon(e.target.value)} placeholder="搜索通灵兽..." className="pl-9" />
+                  <div className="mt-2">
+                    <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 gap-2">
+                      {filteredCounterSummons.map(s => {
+                        const selected = form.counterSummonIds.includes(s.id)
+                        return (
+                          <button
+                            type="button"
+                            key={s.id}
+                            title={s.name}
+                            onClick={() => setForm(prev => ({
+                              ...prev,
+                              counterSummonIds: prev.counterSummonIds.includes(s.id)
+                                ? prev.counterSummonIds.filter(i => i !== s.id)
+                                : [...prev.counterSummonIds, s.id]
+                            }))}
+                            className={`aspect-square rounded-md p-[3px] transition-all ${
+                              selected ? 'bg-primary' : 'bg-transparent hover:bg-muted/60'
+                            }`}
+                          >
+                            <span className="block h-full w-full overflow-hidden rounded-full">
+                              <Image src={s.imageUrl} alt={s.name} className="w-full h-full object-cover" />
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
-                    {filteredCounterSummons.map(s => (
-                      <Badge
-                        key={s.id}
-                        variant={form.counterSummonIds.includes(s.id) ? 'default' : 'outline'}
-                        className="cursor-pointer h-auto py-1 px-2 gap-1.5"
-                        onClick={() => setForm(prev => ({
-                          ...prev,
-                          counterSummonIds: prev.counterSummonIds.includes(s.id)
-                            ? prev.counterSummonIds.filter(i => i !== s.id)
-                            : [...prev.counterSummonIds, s.id]
-                        }))}
-                      >
-                        <div className="w-5 h-5 rounded-full overflow-hidden shrink-0">
-                          <Image src={s.imageUrl} alt={s.name} className="w-full h-full object-cover" />
-                        </div>
-                        <span className="text-xs">{s.name}</span>
-                      </Badge>
-                    ))}
+                </div>
+                    )}
                   </div>
                 </div>
 

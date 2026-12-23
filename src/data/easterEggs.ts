@@ -148,7 +148,8 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
         "1783612495912",
         "1783612892533",
         "1783309572540",
-        "1789098396723"
+        "1789098396723",
+        "1787320053635"
       ],
       "defeatTargetNinjaIds": [
         "1783612495912",
@@ -386,7 +387,8 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
         "1783309162593",
         "1783309096309",
         "1783309691119",
-        "1783316350750"
+        "1783316350750",
+        "1783310144555"
       ],
       "defeatTargetNinjaIds": [
         "1783309162593",
@@ -624,8 +626,10 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
       ],
       "defeatTargetNinjaIds": [
         "1783309829510",
-        "2"
-      ]
+        "2",
+        "9"
+      ],
+      "extras": []
     },
     {
       "ninjaId": "1783310541594",
@@ -698,11 +702,14 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
       "defeatByNinjaIds": [
         "1783316708410",
         "1791213744403",
-        "1789296416670"
+        "1789296416670",
+        "1783315425090",
+        "1784074755345"
       ],
       "defeatTargetNinjaIds": [
         "1783316708410",
-        "1789296416670"
+        "1789296416670",
+        "1790212950413"
       ]
     },
     {
@@ -893,7 +900,10 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
       "defeatByNinjaIds": [
         "1790213191185"
       ],
-      "defeatTargetNinjaIds": []
+      "defeatTargetNinjaIds": [
+        "15"
+      ],
+      "extras": []
     },
     {
       "ninjaId": "1790212950413",
@@ -902,13 +912,15 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
         "1783316859772",
         "7",
         "1784018835905",
-        "1783309572540"
+        "1783309572540",
+        "1783310082543"
       ],
       "defeatTargetNinjaIds": [
         "1791089836126",
         "1783316859772",
         "1791000914582"
-      ]
+      ],
+      "extras": []
     },
     {
       "ninjaId": "1791089836126",
@@ -1495,8 +1507,10 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
         "1783820703293",
         "1789296538418",
         "1791089836126",
-        "1783310042732"
-      ]
+        "1783310042732",
+        "1783310082543"
+      ],
+      "extras": []
     },
     {
       "ninjaId": "1783315425090",
@@ -1517,8 +1531,10 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
         "1783820703293",
         "1789296538418",
         "1791089836126",
-        "1783310042732"
-      ]
+        "1783310042732",
+        "1783310082543"
+      ],
+      "extras": []
     },
     {
       "ninjaId": "1791081848993",
@@ -2087,7 +2103,8 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
         "1791089622892",
         "1783316337877",
         "1783309162593"
-      ]
+      ],
+      "extras": []
     },
     {
       "ninjaId": "1791213744403",

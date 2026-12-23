@@ -28,6 +28,7 @@ const MAX_PUBLIC_BAN = 10
 const MAX_SPECTATORS = 15
 const AVATAR_MAX_BYTES = 5 * 1024 * 1024
 const AVATAR_SIZE = 128
+const DEFAULT_AVATAR = import.meta.env.BASE_URL + 'default-avatar.jpg'
 
 const POOL_PROFILE_LIMIT = 5
 const POOL_PROFILE_DEFAULT_NAMES = ['配置一', '配置二', '配置三', '配置四', '配置五']
@@ -1185,9 +1186,7 @@ export default function BPRoomPage() {
       <div>
         <div className="flex items-center justify-center gap-2 mb-1">
           <div className="h-7 w-7 rounded-full overflow-hidden border flex items-center justify-center bg-muted/30 shrink-0">
-            {avatar
-              ? <Image src={avatar} alt="" className="h-full w-full object-cover" />
-              : <UserRound className="h-3.5 w-3.5 text-muted-foreground" />}
+            <Image src={avatar || DEFAULT_AVATAR} alt="" className="h-full w-full object-cover" />
           </div>
           <p className="text-sm text-muted-foreground">{role} 阵容{name ? `（${name}）` : ''}</p>
         </div>
@@ -1532,9 +1531,7 @@ export default function BPRoomPage() {
           </div>
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-full border overflow-hidden flex items-center justify-center bg-muted/30 shrink-0">
-              {myAvatar
-                ? <Image src={myAvatar} alt="" className="w-full h-full object-cover" />
-                : <UserRound className="h-5 w-5 text-muted-foreground" />}
+              <Image src={myAvatar || DEFAULT_AVATAR} alt="" className="w-full h-full object-cover" />
             </div>
             <Button variant="outline" size="sm" onClick={() => avatarInputRef.current?.click()}>
               上传头像
@@ -1816,9 +1813,7 @@ export default function BPRoomPage() {
             className={`flex w-16 shrink-0 flex-col items-center gap-1.5 self-start rounded-lg p-1 ${isSpectator ? 'cursor-pointer hover:bg-muted/50' : 'cursor-default'} ${isSpectator && watchRole === '1P' ? 'bg-primary/10' : ''}`}
           >
             <div className={`h-11 w-11 rounded-full overflow-hidden border flex items-center justify-center bg-muted/30 ${(isSpectator ? watchRole === '1P' : myRole === '1P') ? 'ring-2 ring-primary' : ''}`}>
-              {roomState.player1PAvatar
-                ? <Image src={roomState.player1PAvatar} alt="" className="h-full w-full object-cover" />
-                : <UserRound className="h-5 w-5 text-muted-foreground" />}
+              <Image src={roomState.player1PAvatar || DEFAULT_AVATAR} alt="" className="h-full w-full object-cover" />
             </div>
             <span
               className={`max-w-[64px] truncate text-center text-xs leading-tight ${(isSpectator ? watchRole === '1P' : myRole === '1P') ? 'font-semibold text-primary' : 'text-muted-foreground'}`}
@@ -1870,9 +1865,7 @@ export default function BPRoomPage() {
             className={`flex w-16 shrink-0 flex-col items-center gap-1.5 self-start rounded-lg p-1 ${isSpectator ? 'cursor-pointer hover:bg-muted/50' : 'cursor-default'} ${isSpectator && watchRole === '2P' ? 'bg-primary/10' : ''}`}
           >
             <div className={`h-11 w-11 rounded-full overflow-hidden border flex items-center justify-center bg-muted/30 ${(isSpectator ? watchRole === '2P' : myRole === '2P') ? 'ring-2 ring-primary' : ''}`}>
-              {roomState.player2PAvatar
-                ? <Image src={roomState.player2PAvatar} alt="" className="h-full w-full object-cover" />
-                : <UserRound className="h-5 w-5 text-muted-foreground" />}
+              <Image src={roomState.player2PAvatar || DEFAULT_AVATAR} alt="" className="h-full w-full object-cover" />
             </div>
             <span
               className={`max-w-[64px] truncate text-center text-xs leading-tight ${(isSpectator ? watchRole === '2P' : myRole === '2P') ? 'font-semibold text-primary' : 'text-muted-foreground'}`}
