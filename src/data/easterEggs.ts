@@ -850,7 +850,8 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
         "1790308952475",
         "4",
         "20",
-        "18"
+        "18",
+        "1790212950413"
       ],
       "defeatTargetNinjaIds": [
         "1790308952475",
@@ -918,7 +919,8 @@ export const MOCK_EASTER_EGGS: IEasterEgg[] = [
       "defeatTargetNinjaIds": [
         "1791089836126",
         "1783316859772",
-        "1791000914582"
+        "1791000914582",
+        "1783309172598"
       ],
       "extras": []
     },

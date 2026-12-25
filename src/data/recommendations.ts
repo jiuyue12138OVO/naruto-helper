@@ -9117,5 +9117,29 @@ export const MOCK_RECOMMENDATIONS: IRecommendation[] = [
           "priority": 2
         }
       ]
+    },
+    {
+      "id": "1798166388358",
+      "ninjaId": "1798166299652",
+      "ninjaName": "我爱罗【冬日限定】",
+      "scrolls": [
+        {
+          "scrollId": "2",
+          "scrollName": "冰遁·冻雪",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "id": "1798184336394",
+      "ninjaId": "1798184228959",
+      "ninjaName": "自来也【妖怪奇谭】",
+      "scrolls": [
+        {
+          "scrollId": "5",
+          "scrollName": "水遁·水冲波",
+          "priority": 1
+        }
+      ]
     }
   ]
