@@ -49,27 +49,13 @@ import ImageUpload from '@/components/ImageUpload'
 import { useData } from '@/contexts/DataContext'
 import { INinja } from '@/data/ninjas'
 import { Switch } from '@/components/ui/switch' // ✨ 新增：开关组件
-import { cn } from '@/lib/utils'
+import { cn, getAcquisitionList } from '@/lib/utils'
+import { TIER_COLORS } from '@/lib/tierColors'
 import { Image } from '@/components/ui/image'
 
 const TIER_OPTIONS = ['天王', '伪天王', 't0顶', 't0上', 't0中', 't0下', '准t0', 't1', '准t1', 't2', 't3', '...']
 const TIER_ORDER = Object.fromEntries(TIER_OPTIONS.map((t, i) => [t, i]))
 const RATING_OPTIONS = ['S', 'A', 'B', 'C']
-
-const TIER_COLORS: Record<string, string> = {
-  '天王': 'bg-red-500/10 text-red-500 border-red-500/20',
-  '伪天王': 'bg-orange-500/10 text-orange-500 border-orange-500/20',
-  't0顶': 'bg-amber-500/10 text-amber-500 border-amber-500/20',
-  't0上': 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
-  't0中': 'bg-green-500/10 text-green-500 border-green-500/20',
-  't0下': 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-  '准t0': 'bg-purple-500/10 text-purple-500 border-purple-500/20',
-  't1': 'bg-slate-500/10 text-slate-500 border-slate-500/20',
-  '准t1': 'bg-gray-400/10 text-gray-400 border-gray-400/20',
-  't2': 'bg-neutral-500/10 text-neutral-500 border-neutral-500/20',
-  't3': 'bg-zinc-500/10 text-zinc-500 border-zinc-500/20',
-  '...': 'bg-stone-500/10 text-stone-500 border-stone-500/20',
-}
 
 const DEFAULT_IMG = ''
 
@@ -79,7 +65,7 @@ interface FormData {
   rating: INinja['rating']
   tags: string[]
   imageUrl: string
-  acquisition: string
+  acquisition: string[]
 }
 
 const EMPTY_FORM: FormData = {
@@ -88,7 +74,7 @@ const EMPTY_FORM: FormData = {
   rating: 'B',
   tags: [],
   imageUrl: DEFAULT_IMG,
-  acquisition: '',
+  acquisition: [],
 }
 
 type SortField = 'name' | 'tier' | 'rating'
@@ -237,7 +223,7 @@ export default function NinjaManageTab() {
       list = list.filter((n) =>
         n.name.toLowerCase().includes(kw) ||
         n.tags.some(tag => tag.toLowerCase().includes(kw)) ||
-        (n.acquisition || '').toLowerCase().includes(kw)
+        getAcquisitionList(n.acquisition).join(' ').toLowerCase().includes(kw)
       )
     }
 
@@ -350,7 +336,7 @@ export default function NinjaManageTab() {
       if (batchAttr === 'tags') {
         if (batchTagValue && n.tags?.includes(batchTagValue)) original.add(n.id)
       } else {
-        if (batchAcquisitionValue && n.acquisition === batchAcquisitionValue) original.add(n.id)
+        if (batchAcquisitionValue && getAcquisitionList(n.acquisition).includes(batchAcquisitionValue)) original.add(n.id)
       }
     })
     setBatchOriginalIds(original)
@@ -395,7 +381,10 @@ export default function NinjaManageTab() {
         }
       } else {
         if (batchAcquisitionValue) {
-          updateNinja(id, { acquisition: batchAcquisitionValue })
+          const current = getAcquisitionList(ninja.acquisition)
+          if (!current.includes(batchAcquisitionValue)) {
+            updateNinja(id, { acquisition: [...current, batchAcquisitionValue] })
+          }
         }
       }
     })
@@ -408,8 +397,12 @@ export default function NinjaManageTab() {
           updateNinja(id, { tags: (ninja.tags || []).filter(t => t !== batchTagValue) })
         }
       } else {
-        if (batchAcquisitionValue && ninja.acquisition === batchAcquisitionValue) {
-          updateNinja(id, { acquisition: undefined })
+        if (batchAcquisitionValue) {
+          const current = getAcquisitionList(ninja.acquisition)
+          if (current.includes(batchAcquisitionValue)) {
+            const next = current.filter(a => a !== batchAcquisitionValue)
+            updateNinja(id, { acquisition: next.length > 0 ? next : undefined })
+          }
         }
       }
     })
@@ -464,7 +457,7 @@ export default function NinjaManageTab() {
       rating: ninja.rating,
       tags: ninja.tags || [],
       imageUrl: ninja.imageUrl || '',
-      acquisition: ninja.acquisition || '',
+      acquisition: getAcquisitionList(ninja.acquisition),
     })
     setErrors({})
     setDialogOpen(true)
@@ -486,7 +479,7 @@ export default function NinjaManageTab() {
       rating: form.rating,
       tags: form.tags,
       imageUrl: form.imageUrl.trim() || DEFAULT_IMG,
-      acquisition: form.acquisition || undefined,
+      acquisition: form.acquisition.length > 0 ? form.acquisition : undefined,
     }
     if (editingId) {
       updateNinja(editingId, data)
@@ -749,8 +742,12 @@ export default function NinjaManageTab() {
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            {n.acquisition ? (
-                              <Badge variant="outline" className="text-xs">{n.acquisition}</Badge>
+                            {getAcquisitionList(n.acquisition).length > 0 ? (
+                              <div className="flex flex-wrap gap-1">
+                                {getAcquisitionList(n.acquisition).map(a => (
+                                  <Badge key={a} variant="outline" className="text-xs">{a}</Badge>
+                                ))}
+                              </div>
                             ) : (
                               <span className="text-xs text-muted-foreground">-</span>
                             )}
@@ -939,7 +936,7 @@ export default function NinjaManageTab() {
             </div>
 
             <div className="space-y-2">
-              <Label>获取方式</Label>
+              <Label>获取方式（可多选）</Label>
               <div className="flex gap-2">
                 <Input
                   placeholder="输入新的获取方式"
@@ -957,7 +954,7 @@ export default function NinjaManageTab() {
 
               <div className="grid grid-cols-3 gap-2 mt-2">
                 {acquisitionOptions.map((option) => {
-                  const selected = form.acquisition === option
+                  const selected = form.acquisition.includes(option)
                   return (
                     <div key={option} className="flex items-center gap-1 group">
                       <button
@@ -969,7 +966,12 @@ export default function NinjaManageTab() {
                             : 'border-border/50 hover:border-border text-foreground'
                         )}
                         onClick={() => {
-                          setForm({ ...form, acquisition: selected ? '' : option })
+                          setForm({
+                            ...form,
+                            acquisition: selected
+                              ? form.acquisition.filter(a => a !== option)
+                              : [...form.acquisition, option],
+                          })
                         }}
                       >
                         {option}

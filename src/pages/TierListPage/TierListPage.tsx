@@ -1,29 +1,13 @@
 import { useState, useMemo, useEffect } from 'react'
 import { Info, ChevronDown, ChevronUp } from 'lucide-react'
-import { Switch } from '@/components/ui/switch'
-import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { cn, getAcquisitionList } from '@/lib/utils'
+import { TIER_COLORS } from '@/lib/tierColors'
 import FilterBarSection from './FilterBarSection'
 import NinjaGridSection from './NinjaGridSection'
 import { useData } from '@/contexts/DataContext'
 import CustomTierBoard from './CustomTierBoard'
-
-const TIER_COLORS: Record<string, string> = {
-  '天王': 'bg-red-500/10 text-red-500 border-red-500/20',
-  '伪天王': 'bg-orange-500/10 text-orange-500 border-orange-500/20',
-  't0顶': 'bg-amber-500/10 text-amber-500 border-amber-500/20',
-  't0上': 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
-  't0中': 'bg-green-500/10 text-green-500 border-green-500/20',
-  't0下': 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-  '准t0': 'bg-purple-500/10 text-purple-500 border-purple-500/20',
-  't1': 'bg-slate-500/10 text-slate-500 border-slate-500/20',
-  '准t1': 'bg-gray-400/10 text-gray-400 border-gray-400/20',
-  't2': 'bg-neutral-500/10 text-neutral-500 border-neutral-500/20',
-  't3': 'bg-zinc-500/10 text-zinc-500 border-zinc-500/20',
-  '...': 'bg-stone-500/10 text-stone-500 border-stone-500/20',
-}
 
 const TIER_DESCRIPTIONS: { tier: string; desc: string }[] = [
   { tier: '天王', desc: '理论强度顶端，机制缺乏有效反制手段，严重影响对局平衡，亟待调整。' },
@@ -50,9 +34,6 @@ export default function TierListPage() {
   const [tagStatus, setTagStatus] = useState<Record<string, 'include' | 'exclude'>>({})
   const [acquisitionStatus, setAcquisitionStatus] = useState<Record<string, 'include' | 'exclude'>>({})
   const [matchAllTags, setMatchAllTags] = useState(false)
-
-  // 按游戏内编号排序开关
-  const [sortByGameOrder, setSortByGameOrder] = useState(false)
 
   // 强度排行 / 我的排档
   const [viewMode, setViewMode] = useState<'official' | 'custom'>('official')
@@ -160,14 +141,13 @@ export default function TierListPage() {
         }
       }
 
-      const nAcq = n.acquisition
+      const nAcq = getAcquisitionList(n.acquisition)
       let matchAcquisition = true
-      if (excludedAcquisitions.length > 0 && nAcq && excludedAcquisitions.includes(nAcq)) {
+      if (excludedAcquisitions.length > 0 && nAcq.some(a => excludedAcquisitions.includes(a))) {
         matchAcquisition = false
       }
       if (matchAcquisition && includedAcquisitions.length > 0) {
-        if (!nAcq) matchAcquisition = false
-        else matchAcquisition = includedAcquisitions.includes(nAcq)
+        matchAcquisition = nAcq.some(a => includedAcquisitions.includes(a))
       }
 
       const matchKeyword =
@@ -199,26 +179,14 @@ export default function TierListPage() {
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12 space-y-8">
         <div>
-          <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
-              <h1 className="text-3xl font-bold text-foreground mb-1">
+              <h1 className="text-3xl font-bold tracking-tight text-foreground mb-1">
                 忍者<span className="text-primary">强度排行</span>
               </h1>
               <p className="text-muted-foreground text-sm">点击图片查看详细信息</p>
             </div>
-            <div className="flex items-center gap-3 pt-1">
-              {viewMode === 'official' && (
-                <div className="flex items-center gap-2">
-                  <Label htmlFor="sort-by-game-order" className="text-sm cursor-pointer select-none">
-                    按游戏内编号排序
-                  </Label>
-                  <Switch
-                    id="sort-by-game-order"
-                    checked={sortByGameOrder}
-                    onCheckedChange={setSortByGameOrder}
-                  />
-                </div>
-              )}
+            <div className="flex items-center gap-3">
               <Button
                 size="sm"
                 variant={viewMode === 'custom' ? 'default' : 'outline'}
@@ -295,7 +263,7 @@ export default function TierListPage() {
               onMatchAllTagsChange={setMatchAllTags}
             />
 
-            <NinjaGridSection ninjas={filtered} sortByGameOrder={sortByGameOrder} />
+            <NinjaGridSection ninjas={filtered} />
           </>
         ) : (
           <CustomTierBoard ninjas={ninjas} />

@@ -125,17 +125,18 @@ export default function SummonPage() {
                   <div className="space-y-1">
                     <p className="text-sm font-medium">专属对应忍者：</p>
                     <div className="flex flex-wrap gap-2 mt-1">
-                      {selectedSummon.exclusiveNinjaIds.map(id => {
-                        const ninja = ninjas.find(n => n.id === id)
-                        return ninja ? (
-                          <div key={id} className="flex flex-col items-center w-14">
-                            <div className="w-10 h-10 rounded-full overflow-hidden border border-border/40 bg-card">
+                      {selectedSummon.exclusiveNinjaIds
+                        .map(id => ninjas.find(n => n.id === id))
+                        .filter((n): n is NonNullable<typeof n> => n != null)
+                        .sort((a, b) => (a.gameOrder ?? Number.MAX_SAFE_INTEGER) - (b.gameOrder ?? Number.MAX_SAFE_INTEGER))
+                        .map(ninja => (
+                          <div key={ninja.id} className="flex flex-col items-center w-14">
+                            <div className="w-10 h-10 rounded-md overflow-hidden border border-border/40 bg-card">
                               <Image src={ninja.imageUrl} alt={ninja.name} className="w-full h-full object-cover" />
                             </div>
                             <span className="text-xs text-muted-foreground truncate max-w-full mt-0.5 text-center leading-tight">{ninja.name}</span>
                           </div>
-                        ) : null
-                      })}
+                        ))}
                     </div>
                   </div>
                 )}

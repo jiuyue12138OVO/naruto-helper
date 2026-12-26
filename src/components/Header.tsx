@@ -1,19 +1,27 @@
 import { NavLink } from 'react-router-dom'
-import { Home, Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { Home, Menu, X, Swords, ScrollText, PawPrint, Trophy, Gamepad2, Sun, Moon, type LucideIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { applyTheme, getStoredTheme, type Theme } from '@/lib/theme'
 
-const NAV_ITEMS = [
+const NAV_ITEMS: { path: string; label: string; icon: LucideIcon }[] = [
   { path: '/', label: '首页', icon: Home },
-  { path: '/tier-list', label: '忍者', icon: '🥷🏻' },
-  { path: '/scrolls', label: '密卷', icon: '📜' },
-  { path: '/summons', label: '通灵兽', icon: '🐶' },
-  { path: '/battle-bp', label: '武斗赛', icon: '🏆' },
-  { path: '/entertainment', label: '娱乐', icon: '🎮' },
+  { path: '/tier-list', label: '忍者', icon: Swords },
+  { path: '/scrolls', label: '密卷', icon: ScrollText },
+  { path: '/summons', label: '通灵兽', icon: PawPrint },
+  { path: '/battle-bp', label: '武斗赛', icon: Trophy },
+  { path: '/entertainment', label: '娱乐', icon: Gamepad2 },
 ]
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [theme, setTheme] = useState<Theme>(() => getStoredTheme())
+
+  useEffect(() => {
+    applyTheme(theme)
+  }, [theme])
+
+  const isWarm = theme === 'warm'
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border/30">
@@ -32,7 +40,8 @@ export default function Header() {
           </span>
         </NavLink>
 
-        {/* Desktop Nav */}
+        {/* 右侧：导航 + 主题切换 + 移动端菜单 */}
+        <div className="flex items-center gap-1 md:gap-2">
         <nav className="hidden md:flex items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
@@ -49,16 +58,23 @@ export default function Header() {
                   }`
                 }
               >
-                {typeof Icon === 'string' ? (
-                  <span className="text-base leading-none">{Icon}</span>
-                ) : (
-                  <Icon className="size-4" />
-                )}
+                <Icon className="size-4" />
                 {item.label}
               </NavLink>
             )
           })}
         </nav>
+
+        {/* 主题切换 */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setTheme(isWarm ? 'dark' : 'warm')}
+          aria-label={isWarm ? '切换到深色模式' : '切换到暖色模式'}
+          title={isWarm ? '切换到深色模式' : '切换到暖色模式'}
+        >
+          {isWarm ? <Moon className="size-5" /> : <Sun className="size-5" />}
+        </Button>
 
         {/* Mobile Menu Button */}
         <Button
@@ -70,6 +86,7 @@ export default function Header() {
         >
           {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
         </Button>
+        </div>
       </div>
 
       {/* Mobile Nav */}
@@ -92,11 +109,7 @@ export default function Header() {
                     }`
                   }
                 >
-                  {typeof Icon === 'string' ? (
-                    <span className="text-base leading-none">{Icon}</span>
-                  ) : (
-                    <Icon className="size-4" />
-                  )}
+                  <Icon className="size-4" />
                   {item.label}
                 </NavLink>
               )

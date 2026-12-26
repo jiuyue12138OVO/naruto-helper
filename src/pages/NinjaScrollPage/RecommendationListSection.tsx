@@ -10,6 +10,7 @@ import { Image } from '@/components/ui/image'
 import { IRecommendation } from '@/data/recommendations'
 import { IScroll } from '@/data/scrolls'
 import { INinja } from '@/data/ninjas'
+import { TIER_COLORS } from '@/lib/tierColors'
 
 interface RecommendationListSectionProps {
   grouped: {
@@ -19,16 +20,6 @@ interface RecommendationListSectionProps {
   scrolls: IScroll[]
 }
 
-// 梯度颜色定义（可复用之前的，这里简单给个示例）
-const TIER_COLORS: Record<string, string> = {
-  '天王': 'bg-red-500/10 text-red-500 border-red-500/20',
-  '伪天王': 'bg-orange-500/10 text-orange-500 border-orange-500/20',
-  't0顶': 'bg-amber-500/10 text-amber-500 border-amber-500/20',
-  't0上': 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
-  't0中': 'bg-green-500/10 text-green-500 border-green-500/20',
-  't0下': 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-  '准t0': 'bg-purple-500/10 text-purple-500 border-purple-500/20',
-}
 
 export default function RecommendationListSection({
   grouped, scrolls,

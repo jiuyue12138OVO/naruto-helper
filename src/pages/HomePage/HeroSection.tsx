@@ -69,7 +69,7 @@ export default function HeroSection() {
   const currentWallpaper = isReady ? (wallpapers[currentIndex] || '') : ''
 
   return (
-    <section className="w-full relative overflow-hidden min-h-screen flex flex-col">
+    <section className="w-full relative overflow-hidden min-h-[68vh] md:min-h-[72vh] flex flex-col">
       {/* 背景轮播：首屏加载时显示纯色背景 */}
       <div className="absolute inset-0 bg-[#0a0a10]">
         <AnimatePresence initial={false}>
@@ -87,13 +87,13 @@ export default function HeroSection() {
             />
           )}
         </AnimatePresence>
-        {/* 渐变遮罩始终存在 */}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background" />
+        {/* 渐变遮罩始终存在：壁纸区域保持压暗，底部过渡到页面背景 */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-background" />
       </div>
 
       {/* 内容区域：垂直居中，顶部留出标题栏高度 */}
       <div className="relative flex-1 flex items-center justify-center pt-16">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-20 md:py-32 text-center">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -103,22 +103,22 @@ export default function HeroSection() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-6"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/25 border border-white/20 text-white/90 backdrop-blur-sm text-sm font-medium mb-6"
             >
               <span className="size-1.5 rounded-full bg-primary animate-pulse" />
-              火影忍者手游辅助工具
+              玩家自制 · 非官方工具
             </motion.div>
 
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight mb-4">
-              火影忍者<span className="text-primary">辅助助手</span>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight mb-4">
+              火影忍者<span className="text-orange-400">辅助助手</span>
             </h1>
-            <p className="text-lg text-muted-foreground mb-8 max-w-lg mx-auto">
-              强度排行 · 密卷推荐 · 通灵兽大全 · 武斗赛BP · 娱乐彩蛋
+            <p className="text-lg text-white/75 mb-8 max-w-xl mx-auto">
+              集中整理忍者强度、密卷搭配、通灵兽与武斗赛 BP 数据
             </p>
 
             <Button
               size="lg"
-              className="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white border-0 shadow-lg shadow-orange-500/25"
+              className="shadow-lg shadow-primary/25"
               onClick={() => navigate('/tier-list')}
             >
               查看强度排行

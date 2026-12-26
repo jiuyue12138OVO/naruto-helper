@@ -35,7 +35,7 @@ export default function BattleBPPage() {
         </div>
 
         <Tabs defaultValue="counter">
-          <TabsList>
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="counter">克制关系</TabsTrigger>
             <TabsTrigger value="simulate">模拟BP</TabsTrigger>
             <TabsTrigger value="room">武斗房间</TabsTrigger>

@@ -14,7 +14,7 @@ const buttonVariants = cva(
       variant: {
         default:
           // Solid primary button with computed border for depth
-          "bg-primary text-primary-foreground border border-primary-border",
+          "bg-primary text-primary-foreground border border-primary-border shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]",
         destructive:
           // Destructive action button with matching border
           "bg-destructive text-destructive-foreground border border-destructive-border",

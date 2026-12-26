@@ -13,6 +13,7 @@ import {
 import { INinja } from '@/data/ninjas'
 import { Image } from '@/components/ui/image'
 import { cn } from '@/lib/utils'
+import { TIER_COLORS } from '@/lib/tierColors'
 
 export interface CustomTier {
   id: string
@@ -27,21 +28,6 @@ const STORAGE_KEY = 'ninja_custom_tiers'
 const OFFICIAL_TIER_ORDER = [
   '天王', '伪天王', 't0顶', 't0上', 't0中', 't0下', '准t0', 't1', '准t1', 't2', 't3', '...',
 ]
-
-const OFFICIAL_TIER_TONES: Record<string, string> = {
-  '天王': 'bg-red-500/10 text-red-500 border-red-500/20',
-  '伪天王': 'bg-orange-500/10 text-orange-500 border-orange-500/20',
-  't0顶': 'bg-amber-500/10 text-amber-500 border-amber-500/20',
-  't0上': 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
-  't0中': 'bg-green-500/10 text-green-500 border-green-500/20',
-  't0下': 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-  '准t0': 'bg-purple-500/10 text-purple-500 border-purple-500/20',
-  't1': 'bg-slate-500/10 text-slate-500 border-slate-500/20',
-  '准t1': 'bg-gray-400/10 text-gray-400 border-gray-400/20',
-  't2': 'bg-neutral-500/10 text-neutral-500 border-neutral-500/20',
-  't3': 'bg-zinc-500/10 text-zinc-500 border-zinc-500/20',
-  '...': 'bg-stone-500/10 text-stone-500 border-stone-500/20',
-}
 
 function loadTiers(): CustomTier[] {
   try {
@@ -377,7 +363,7 @@ export default function CustomTierBoard({ ninjas }: { ninjas: INinja[] }) {
                 <div className="mb-1 flex items-center gap-2">
                   <Badge
                     variant="outline"
-                    className={cn('text-xs font-bold px-2 py-0.5', OFFICIAL_TIER_TONES[tierName])}
+                    className={cn('text-xs font-bold px-2 py-0.5', TIER_COLORS[tierName])}
                   >
                     {tierName}
                   </Badge>

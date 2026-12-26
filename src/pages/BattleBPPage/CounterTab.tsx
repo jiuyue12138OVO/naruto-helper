@@ -11,6 +11,8 @@ import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Image } from '@/components/ui/image'
 import { useData } from '@/contexts/DataContext'
+import { cn } from '@/lib/utils'
+import { TIER_COLORS } from '@/lib/tierColors'
 import type { INinja } from '@/data/ninjas'
 
 const TIER_ORDER = ['天王', '伪天王', 't0顶', 't0上', 't0中', 't0下', '准t0', 't1', '准t1', 't2', 't3', '...']
@@ -113,28 +115,21 @@ export default function CounterTab() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="bg-muted/50 border border-border rounded-lg px-4 py-3 text-sm text-muted-foreground flex items-start gap-2">
+    <div className="space-y-6">
+      <div className="bg-card/50 border border-border/60 rounded-lg px-4 py-3 text-xs leading-relaxed text-muted-foreground flex items-start gap-2">
         <Info className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
         <span>
-          以下克制关系基于官方武斗赛赛事 BP 数据及个人理解整理，仅供参考。如有不同意见以你为准。
-          <br />
-          盲选位：即使被克制也有操作空间的忍者；非盲选位（克制位）：后手选择能发挥更好效果的忍者。
-          <br />
-          部分忍者（通常是盲选位）凭借极强的性能可无视克制。
-          <br />
-          部分非盲选位在场上克制忍者减少后也可作为盲选位。
+          以下克制关系基于官方武斗赛赛事 BP 数据及个人理解整理，仅供参考，如有不同意见以你为准。盲选位：即使被克制也有操作空间的忍者；非盲选位（克制位）：后手选择能发挥更好效果的忍者。部分忍者（通常是盲选位）凭借极强的性能可无视克制；部分非盲选位在场上克制忍者减少后也可作为盲选位。
         </span>
       </div>
 
-      {/* 顶部操作行：3D图按钮 + 右侧排序开关 */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <Link to="/counter-graph-3d">
-          <Button variant="outline" size="sm" className="gap-1.5">
-            <Network className="size-4" />
-            查看 3D 克制关系图
-          </Button>
-        </Link>
+      {/* 工具栏：搜索、排序开关、3D 图入口同一行 */}
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={searchKeyword} onChange={e => setSearchKeyword(e.target.value)} placeholder="搜索忍者..." className="pl-9 pr-9" />
+          {searchKeyword && <Button size="icon" variant="ghost" className="!absolute right-1.5 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => setSearchKeyword('')}><X className="h-4 w-4" /></Button>}
+        </div>
         <div className="flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-2">
             <Label htmlFor="counter-game-order-toggle" className="text-sm cursor-pointer select-none">
@@ -161,12 +156,12 @@ export default function CounterTab() {
             />
           </div>
         </div>
-      </div>
-
-      <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={searchKeyword} onChange={e => setSearchKeyword(e.target.value)} placeholder="搜索忍者..." className="pl-9 pr-9" />
-        {searchKeyword && <Button size="icon" variant="ghost" className="!absolute right-1.5 top-1/2 h-7 w-7 -translate-y-1/2" onClick={() => setSearchKeyword('')}><X className="h-4 w-4" /></Button>}
+        <Link to="/counter-graph-3d" className="sm:ml-auto">
+          <Button variant="outline" size="sm" className="gap-1.5">
+            <Network className="size-4" />
+            查看 3D 克制关系图
+          </Button>
+        </Link>
       </div>
 
       {filtered.length === 0 ? (
@@ -175,12 +170,12 @@ export default function CounterTab() {
           <p className="text-lg">没有找到匹配的忍者</p>
         </div>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-8">
           {groupedNinjas.map((group, groupIdx) => (
             <div key={group.tier || `all-${groupIdx}`}>
               {group.tier && (
                 <div className="flex items-center gap-3 mb-4">
-                  <Badge variant="outline" className="text-sm font-bold px-3 py-1">
+                  <Badge variant="outline" className={cn('text-sm font-bold px-3 py-1', TIER_COLORS[group.tier])}>
                     {group.tier}
                   </Badge>
                   <span className="text-sm text-muted-foreground">{group.ninjas.length} 位忍者</span>

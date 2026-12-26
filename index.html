@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+
+    <!-- 主题初始化：首帧应用已保存的主题，避免闪烁 -->
+    <script>
+      (function() {
+        try {
+          var storedTheme = localStorage.getItem('naruto_theme');
+          var isWarm = storedTheme === 'warm' || storedTheme === 'light';
+          if (isWarm) document.documentElement.classList.add('warm');
+          document.documentElement.style.colorScheme = isWarm ? 'light' : 'dark';
+        } catch (e) {}
+      })();
+    </script>
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
 
