@@ -20,6 +20,7 @@
   --foreground: hsl(35 18% 92%);
   --card: hsl(225 14% 11%);
   --card-foreground: hsl(35 18% 92%);
+  --dialog: hsl(225 14% 11%);
   --popover: hsl(225 14% 14%);
   --popover-foreground: hsl(35 18% 92%);
   --primary: hsl(8 82% 54%);
@@ -106,6 +107,7 @@
   --foreground: hsl(30 25% 19%);
   --card: hsl(38 28% 88%);
   --card-foreground: hsl(30 25% 19%);
+  --dialog: hsl(35 36% 80%);
   --popover: hsl(38 34% 91%);
   --popover-foreground: hsl(30 25% 19%);
   --primary: hsl(14 68% 44%);
@@ -167,6 +169,7 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-dialog: var(--dialog);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
